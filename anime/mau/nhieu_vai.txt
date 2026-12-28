@@ -1,5 +1,4 @@
 TÊN: Ba năm ở Đài, một ngày về làng
-KIỂU: phim
 NHẠC: nhẹ
 
 CẢNH: xưởng Đài Loan | Nam
@@ -9,11 +8,11 @@ KỂ: Ba năm ở Đài, hôm nào gọi về, tôi cũng bảo *con khỏe*.
 KỂ: Tan ca mười giờ đêm, áo ướt hai lần.
 
 CẢNH: chuyến tàu đêm | Nam
-[Nam: nắm tay vịn, buồn]
+[Nam: thở dài, buồn]
 KỂ: Chuyến tàu cuối, cả toa chỉ có mình tôi.
 
 CẢNH: phòng trọ ở Đài Loan, đêm | Nam
-[Nam: ăn mì]
+[Nam: ăn]
 KỂ: Bữa tối là bát mì gói, ăn cho xong.
 
 CẢNH: ký túc xá, đêm + bếp nhà quê | Nam, Mẹ
@@ -22,7 +21,7 @@ CẢNH: ký túc xá, đêm + bếp nhà quê | Nam, Mẹ
 Mẹ (ấm áp): Con ăn cơm chưa?
 Nam (cười): Con ăn rồi. Có cả canh cá mẹ ạ.
 KỂ: Mẹ im một lúc.
-Mẹ (ấm áp, chốt): Canh cá mà mẹ nghe tiếng xé gói mì?
+Mẹ (ấm áp): Canh cá mà mẹ nghe tiếng xé gói mì?
 
 BẢNG: Một tháng của tôi | ghi chú: Ví dụ, đơn vị Đài tệ
 + Lương làm thêm = 15.680
@@ -32,23 +31,23 @@ KỂ: Làm thêm hai mươi giờ một tuần, trừ ăn, trừ ở.
 KỂ: Còn hơn ba nghìn Đài tệ, tôi bỏ riêng vào phong bì.
 
 CẢNH: sân bay | Nam
-[Nam: kéo vali đi]
+[Nam: đi]
 KỂ: Ra trường, tôi mua *vé một chiều* về nhà.
 
 CẢNH: cổng làng, chiều | Nam
-[Nam: đạp xe, cười]
-KỂ: Từ bến xe về, tôi mượn cái xe đạp cũ.
+[Nam: đi, cười]
+KỂ: Từ bến xe về, tôi đi bộ dọc đường làng.
 KỂ: Đường làng vẫn thế, chỉ có tôi là khác.
 
 CẢNH: sân nhà quê | Mẹ
-[Mẹ: phơi đồ]
+[Mẹ: làm việc]
 KỂ: Mẹ đang phơi đồ. Chưa biết gì cả.
 
 CẢNH: sân nhà quê | Mẹ, Nam
 [Nam: cười, vẫy tay]
 Nam (cười): Mẹ ơi, con về rồi!
-Mẹ (ngạc nhiên, giật mình): Ơ… thằng Nam!
-[Nam: ôm mẹ]
+Mẹ (ngạc nhiên, che miệng): Ơ… thằng Nam!
+[Nam: ôm]
 KỂ: Tôi định nói nhiều lắm. Cuối cùng chẳng nói được câu nào.
 Mẹ (ấm áp): Ăn cơm chưa con?
 

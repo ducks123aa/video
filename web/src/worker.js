@@ -4,12 +4,14 @@ import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
 import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
+import AM_PAGE from './anime.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
 const WF = 'render.yml';
 const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du học)
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kenhgt247/Phim-hay
+const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
 const enc = new TextEncoder();
 
@@ -48,6 +50,19 @@ function b64utf8(s) {
   const bytes = enc.encode(s); let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
+}
+// AI miễn phí của Cloudflare: thử lần lượt từng mô hình, chỉ nhận câu trả lời đúng dạng
+async function goiAI(env, lenh, dung) {
+  let loi = '';
+  for (const [m, o] of [['@cf/openai/gpt-oss-120b', { input: lenh, reasoning: { effort: 'medium' } }], ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'user', content: lenh }], max_tokens: 3000 }]]) {
+    try {
+      const r = await env.AI.run(m, o);
+      const t = String((typeof r === 'string' ? r : typeof r.response === 'string' ? r.response : r.output_text || r.choices?.[0]?.message?.content || (r.output || []).filter(x => x.type === 'message' || !x.type).flatMap(x => x.content || []).map(x => x.text || '').join('\n')) || '').normalize('NFC');
+      if (dung(t)) return { t };
+      loi = 'AI trả lời sai dạng';
+    } catch (e) { loi = String(e && e.message || e).slice(0, 160); }
+  }
+  return { loi };
 }
 async function rawFile(env, path) {
   return gh(env, `/contents/${path}`, { headers: { accept: 'application/vnd.github.raw' } });
@@ -290,6 +305,9 @@ export default {
     if (p === '/phim-hay' || p === '/phim-hay/') {
       return trang(PH_PAGE);
     }
+    if (p === '/anime' || p === '/anime/') {
+      return trang(AM_PAGE);
+    }
     if (p === '/kich-tinh' || p === '/kich-tinh/') {
       return trang(KT_PAGE);
     }
@@ -417,8 +435,67 @@ export default {
         await phSaveUser(env, keep, sha, 'Phim Hay: xóa nhân vật ' + ten);
         return json({ ok: true });
       }
+      // ---------- PHIM ANIME (vẽ bằng code) ----------
+      let am = p.match(/^\/am\/(?:([a-z0-9_]+)\.js|mau\/([a-z_]+)\.txt)$/);
+      if (am) {
+        const r = await rawFile(env, am[1] ? `anime/${am[1]}.js` : `anime/mau/${am[2]}.txt`);
+        if (!r.ok) return new Response('Không có', { status: 404 });
+        return new Response(r.body, { headers: { 'content-type': (am[1] ? 'text/javascript' : 'text/plain') + '; charset=utf-8', 'cache-control': 'private, max-age=300' } });
+      }
+      if (p === '/api/am/tao' && req.method === 'POST') {
+        const d = await req.json(), script = String(d.script || '');
+        if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
+        if (script.length > 40000 || script.split(/^VẼ (?:ĐỒ|CẢNH|NGƯỜI)/m)[0].length > 16000) return err('Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: 50, giong_ke: String(d.giong_ke || '').slice(0, 30) });
+        const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        return json({ ok: true, id });
+      }
+      // vẽ thử trên máy chủ, cho máy tính yếu
+      if (p === '/api/am/xemthu' && req.method === 'POST') {
+        const d = await req.json(), script = String(d.script || '');
+        if (script.trim().length < 20 || script.length > 40000) return err('Kịch bản quá ngắn hoặc quá dài.');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const job = JSON.stringify({ script, che: ['ke', 'duhoc', 'cotich'].includes(d.che) ? d.che : 'ke' });
+        const r = await gh(env, '/actions/workflows/xem-thu.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh vẽ thử (' + r.status + ').', 502);
+        return json({ ok: true, id });
+      }
+      am = p.match(/^\/api\/am\/xemthu\/([a-z0-9]+)$/);
+      if (am) {
+        const rel = await ghJson(env, `/releases/tags/axt-${am[1]}`);
+        if (!rel) { const s = await status(env, am[1], 'axt', 'xem-thu.yml'); return json(s); }
+        let info = {}; try { info = JSON.parse(rel.body || '{}'); } catch (e) { /* bỏ qua */ }
+        return json(info.ok ? { state: 'xong', info } : { state: 'loi', error: info.error || 'Máy chủ chưa vẽ được.' });
+      }
+      am = p.match(/^\/am\/x\/([a-z0-9]+)$/);
+      if (am) return videoProxy(req, env, am[1], 'bia', 'axt');
+      // máy tự vẽ thứ còn thiếu: AI chỉ trả về danh sách khối hình (dữ liệu), trang web kiểm tra rồi mới dùng
+      if (p === '/api/am/ve' && req.method === 'POST') {
+        const lenh = String((await req.json()).lenh || '');
+        if (lenh.length < 200 || lenh.length > 9000) return err('Câu lệnh vẽ không hợp lệ.');
+        if (!env.AI) return err('Chưa bật máy tự vẽ.', 503);
+        const { t, loi } = await goiAI(env, lenh, x => /VẼ\s+(ĐỒ|CẢNH|NGƯỜI)/iu.test(x));
+        if (t) return json({ ok: true, ve: t });
+        return err('Máy tự vẽ đang bận hoặc hết lượt miễn phí hôm nay (' + loi + ').', 503);
+      }
+      am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
+      if (am) return json(await status(env, am[1], 'am', AM_WF));
+      am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
+      if (am) return videoProxy(req, env, am[1], am[2] === 'tai' ? '1' : am[2] || '', 'am');
+      if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/am/xoa' && req.method === 'POST') {
+        const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
+        const rel = id && await ghJson(env, `/releases/tags/am-${id}`);
+        if (rel) {
+          await gh(env, `/releases/${rel.id}`, { method: 'DELETE' });
+          await gh(env, `/git/refs/tags/am-${id}`, { method: 'DELETE' });
+        }
+        return json({ ok: true });
+      }
       // ---------- PHIM KỊCH TÍNH ----------
-      let kt = p.match(/^\/kt\/(nhan_vat|kho|do_vat|may)\.js$/);
+      let kt = p.match(/^\/kt\/(nhan_vat|kho|do_vat|ghep|may)\.js$/);
       if (kt || p === '/kt/mau.txt' || p === '/kt/mau_ke.txt' || p === '/kt/mau_du_hoc.txt') {
         const r = await rawFile(env, kt ? `tong_tai/${kt[1]}.js` : p === '/kt/mau_du_hoc.txt' ? 'tong_tai/phim/du_hoc_mot_nguoi_ke.txt' : p === '/kt/mau_ke.txt' ? 'tong_tai/phim/hon_le_mot_nguoi_ke.txt' : 'tong_tai/phim/trong_sinh_thu.txt');
         if (!r.ok) return new Response('Không có', { status: 404 });
@@ -593,6 +670,32 @@ export default {
         if (!r.ok) return err('Không lưu được ảnh: ' + r.status, 500);
         KHO_MEMO = null;
         return json({ ok: true, id });
+      }
+      // ---------- ô chưa có hình hợp: AI chọn trong kho hoặc chọn đồ vật để trang tự ghép; hình ghép lưu thẳng vào kho ----------
+      if (p === '/api/kho-chon' && req.method === 'POST') {
+        const lenh = String((await req.json()).lenh || '');
+        if (lenh.length < 200 || lenh.length > 40000) return err('Câu lệnh chọn hình không hợp lệ.');
+        if (!env.AI) return err('Chưa bật máy tự chọn hình.', 503);
+        const { t, loi } = await goiAI(env, lenh, x => /^\W*Ô\s*\d+\s*[:=]/imu.test(x));
+        return t ? json({ ok: true, chon: t }) : err('Máy chọn hình đang bận hoặc hết lượt miễn phí hôm nay (' + loi + ').', 503);
+      }
+      if (p === '/api/kho-ve' && req.method === 'POST') {
+        const b = await req.json(), nm = String(b.name || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 60), im = String(b.b64 || '');
+        if (!/^ve_[a-z0-9]/.test(nm) || !im.startsWith('iVBOR')) return err('Hình không hợp lệ.');
+        if (im.length > 4e6) return err('Hình quá lớn.');
+        const path = `/contents/engine/assets/kho/${nm}.png`, old = await ghJson(env, path);
+        if (!old) {
+          const r = await gh(env, path, { method: 'PUT', body: JSON.stringify({ message: `Kho: máy vẽ ${nm}`, content: im }) });
+          if (!r.ok) return err('Không lưu được hình: ' + r.status, 500);
+          for (let k = 0; k < 3; k++) {          // hai người cùng ghi thì đọc lại rồi ghi tiếp
+            const mj = await ghJson(env, '/contents/engine/assets/kho/_tu_khoa.json'); if (!mj) break;
+            const meta = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(mj.content.replace(/\n/g, '')), c => c.charCodeAt(0))));
+            meta[nm] = { ten: String(b.ten || nm).slice(0, 80), tu_khoa: (Array.isArray(b.tu_khoa) ? b.tu_khoa : []).map(x => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 8), may_ve: 1 };
+            if ((await gh(env, '/contents/engine/assets/kho/_tu_khoa.json', { method: 'PUT', body: JSON.stringify({ message: `Kho: từ khoá ${nm}`, content: b64utf8(JSON.stringify(meta, null, 1)), sha: mj.sha }) })).ok) break;
+          }
+        }
+        KHO_MEMO = null;
+        return json({ ok: true, name: nm });
       }
       if (p === '/api/kho-cho') {
         const list = await ghJson(env, '/contents/engine/assets/kho_moi') || [];

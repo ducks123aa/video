@@ -2,7 +2,7 @@ TÊN: Nói Xấu Bằng Tiếng Việt
 KIỂU: một người kể
 NHẠC: tuoi_sang
 KHUNG: NÓI XẤU NGƯỜI TA | TƯỞNG KHÔNG AI HIỂU
-VAI: Tôi = du học sinh nam; Hùng = bạn cùng phòng; Anh lạ = thiếu gia ăn chơi; Bác già = bố quê
+VAI: Tôi = du học sinh nam; Hùng = bạn cùng phòng; Anh lạ = bạn nam tóc vàng; Bác già = bố quê
 NGƯỜI KỂ: Tôi
 CẢNH: sân ga
 KỂ: Tôi từng chê một người suốt mười phút, ngay trước mặt người ta. | NỔI BẬT: Tôi (sốc, che miệng)

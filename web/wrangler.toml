@@ -8,6 +8,10 @@ REPO = "ducks123aa/video"
 # Nhánh của kho Phim-hay dùng để dựng phim hoạt hình 2D
 PH_REF = "main"
 
+# Máy tự vẽ đồ vật và bối cảnh còn thiếu ở trang Phim Anime (Workers AI, dùng phần miễn phí mỗi ngày)
+[ai]
+binding = "AI"
+
 [[rules]]
 type = "Text"
 globs = ["**/*.html"]

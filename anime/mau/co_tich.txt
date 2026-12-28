@@ -5,7 +5,7 @@ VAI: Khoai = chàng trai nghèo; Bụt = ông Bụt; Phú ông = phú ông; Mẹ
 CẢNH: nhà tranh, sáng | Khoai, Mẹ
 KỂ: Ngày xửa ngày xưa, có chàng tiều phu nghèo sống cùng mẹ già.
 Mẹ (lo): Con vào rừng, nhớ về sớm nhé.
-Khoai (cười): Mẹ đừng lo, con đi một lát thôi.
+Khoai (cười, cầm rìu): Mẹ đừng lo, con đi một lát thôi.
 
 CẢNH: bến sông, chiều | Khoai
 [Khoai: ôm đầu, sốc]
@@ -15,10 +15,10 @@ Khoai (khóc): Nhà con chỉ có mỗi chiếc rìu ấy thôi.
 VÀO: Bụt (hiền)
 Bụt (hiền, làm phép): Vì sao con khóc?
 KỂ: Ông Bụt lặn xuống, vớt lên một chiếc rìu bằng vàng.
-Bụt (đưa tay): Rìu này có phải của con không?
+Bụt (đưa rìu vàng): Rìu này có phải của con không?
 Khoai (lắc đầu, buồn): Dạ không, rìu của con bằng sắt thôi ạ.
 Bụt (cười, gật đầu): Con thật thà lắm. Ta cho con cả ba chiếc.
-[Khoai: nhảy mừng, cười]
+[Khoai: cầm rìu, cười]
 
 CẢNH: chợ quê | Phú ông, Khoai
 KỂ: Chuyện đến tai lão phú ông tham lam.
