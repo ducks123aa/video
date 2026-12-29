@@ -263,7 +263,7 @@ function haiDoi(lines, kb) {
 function veHai(S,t) {
   const {truoc,sau,moc,tong,phi,noi} = S.hai;
   const k = ez(cl((t-S.tb)/Math.min(.8, Math.max(.1,S.te-S.tb))));
-  const fmt = n => n.toLocaleString('vi-VN') + ' đ';
+  const fmt = n => n.toLocaleString('vi-VN') + ' kg';
   const box = (x,y,w,h,r,c) => { g.fillStyle=c; g.beginPath(); g.roundRect(x,y,w,h,r); g.fill(); };
   g.save();
   if (tong) FR(0,0,QW,QH,'#f5ecd7');
@@ -290,8 +290,8 @@ function veHai(S,t) {
       box(22,yy,width,12,6,'#dfdfda');
       if (r>0) box(22,yy,width*cl(r),12,6,c);
     };
-    row('Số dư',fmt(val('tien')),tong?h*.24:NG?88:100,val('tien')<0?RED:GREEN);
-    row('Nợ',fmt(val('no')),tong?h*.42:NG?130:155,RED);
+    row('Cân nặng',fmt(val('tien')),tong?h*.24:NG?88:100,val('tien')<0?RED:GREEN);
+    row('Đã giảm',fmt(val('no')),tong?h*.42:NG?130:155,RED);
     bar(tong?h*.48:h-28,a.goc?val('no')/a.goc:0,RED,!tong && a.hoc!=null ? w*.43 : w-44);
     if (a.hoc!=null) {
       if (tong) { row('Đã học',val('hoc')+'%',h*.61,a.mau); bar(h*.67,val('hoc')/100,a.mau); }
